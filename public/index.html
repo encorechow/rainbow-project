@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>彩虹突围 · Rainbow Project — PvP & PvE 元素卡牌动作对战</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- LOGIN MODAL -->
+  <div id="login-screen" class="overlay-screen">
+    <div class="login-card">
+      <div class="brand-badge">SURVIVAL PROJECT SPIRIT</div>
+      <h1 class="login-title">🌈 彩虹突围 <span>Rainbow Project</span></h1>
+      <p class="login-subtitle">经典房间大厅制 · 四元素动作格斗 · PvP 竞技 &amp; PvE 副本 · 卡牌养成</p>
+      <div class="element-pills">
+        <span class="el-pill el-fire">🔥 火克风</span>
+        <span class="el-pill el-wind">🌪️ 风克土</span>
+        <span class="el-pill el-earth">🪨 土克水</span>
+        <span class="el-pill el-water">💧 水克火</span>
+      </div>
+      <div class="login-form">
+        <label for="nickname-input">冒险者昵称</label>
+        <input id="nickname-input" type="text" maxlength="14" placeholder="输入你的名字（例如：火炎剑圣）" />
+        <div class="login-actions">
+          <button id="btn-login" class="btn btn-primary btn-lg">进入游戏大厅</button>
+          <button id="btn-new-account" class="btn btn-ghost" title="生成新的独立存档，方便多开浏览器窗口测试局域网/同机联机">新建小号</button>
+        </div>
+      </div>
+      <p class="login-tip">💡 提示：打开两个浏览器标签页并点击「新建小号」，即可在本机体验真人双开联机对战或组队打 Boss！</p>
+    </div>
+  </div>
+
+  <!-- MAIN SHELL -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- TOP HEADER -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-mark">🌈 <strong>彩虹突围</strong> <small>Rainbow Project</small></div>
+        <div class="online-pill"><span class="dot-online"></span> 在线 <span id="online-count">1</span></div>
+      </div>
+
+      <div class="topbar-profile" id="topbar-profile">
+        <div class="player-badge">
+          <span class="lv-tag" id="hdr-level">Lv.1</span>
+          <span class="player-name" id="hdr-name">冒险者</span>
+        </div>
+        <div class="currency-pill code-pill" title="Code 代码币">
+          <span>💎</span><strong id="hdr-code">0</strong>
+        </div>
+        <div class="stones-group" title="四元素强化石">
+          <span class="stone-tag el-fire">🔥<b id="hdr-stone-fire">0</b></span>
+          <span class="stone-tag el-water">💧<b id="hdr-stone-water">0</b></span>
+          <span class="stone-tag el-wind">🌪️<b id="hdr-stone-wind">0</b></span>
+          <span class="stone-tag el-earth">🪨<b id="hdr-stone-earth">0</b></span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-open-workshop" class="btn btn-accent">🃏 卡牌工坊</button>
+        <button id="btn-open-shop" class="btn btn-gold">🎁 元素商店</button>
+        <button id="btn-open-keys" class="btn btn-ghost">⌨️ 键位</button>
+        <button id="btn-toggle-sound" class="btn btn-ghost" title="开关音效">🔊</button>
+      </div>
+    </header>
+
+    <!-- LOBBY VIEW -->
+    <main id="view-lobby" class="view-container">
+      <section class="lobby-main">
+        <div class="panel-header">
+          <div>
+            <h2>房间大厅</h2>
+            <p class="muted">开房间自由决定玩 PvP 竞技或 PvE 组队副本，支持真人联机与 AI 补位</p>
+          </div>
+          <div class="lobby-cta-row">
+            <button id="btn-quick-pvp" class="btn btn-pvp">⚔️ 快速开 PvP 房</button>
+            <button id="btn-quick-pve" class="btn btn-pve">🐉 快速开 PvE 副本</button>
+            <button id="btn-create-room-modal" class="btn btn-primary">+ 自定义开房</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <button class="filter-tab active" data-filter="all">全部房间</button>
+          <button class="filter-tab" data-filter="pvp">⚔️ PvP 竞技</button>
+          <button class="filter-tab" data-filter="pve">🐉 PvE 任务副本</button>
+        </div>
+
+        <div id="room-list" class="room-list"></div>
+      </section>
+
+      <aside class="lobby-sidebar">
+        <div class="card-box guide-box">
+          <h3>✨ 玩法速览</h3>
+          <ul>
+            <li><b>四大元素相克</b>：火 &gt; 风 &gt; 土 &gt; 水 &gt; 火（克制 +25% 伤害）</li>
+            <li><b>四槽卡牌 + 宠物伴战</b>：武器/防具/魔法/<b>宠物卡</b>，同元素共鸣 <b>+15%</b>！</li>
+            <li><b>冲刺残影 &amp; 完美防反</b>：冲刺触发爆发加速与元素残影，受击瞬间格挡触发弹反！</li>
+            <li><b>12 位像素英雄</b>：含火系双枪、水系巨镰、风系长枪、全能杀手十三！</li>
+          </ul>
+        </div>
+
+        <div class="card-box chat-box">
+          <h3>💬 大厅聊天</h3>
+          <div id="lobby-chat-log" class="chat-log"></div>
+          <form id="lobby-chat-form" class="chat-input-row">
+            <input id="lobby-chat-input" type="text" maxlength="120" placeholder="发送大厅消息..." />
+            <button type="submit" class="btn btn-primary btn-sm">发送</button>
+          </form>
+        </div>
+      </aside>
+    </main>
+
+    <!-- ROOM WAITING VIEW -->
+    <main id="view-room" class="view-container hidden">
+      <section class="room-left">
+        <div class="room-header-bar">
+          <div>
+            <div class="room-id-line">
+              <span id="room-id-badge" class="room-code-badge">R101</span>
+              <span id="room-category-badge" class="mode-badge pvp">PvP</span>
+              <h2 id="room-title-display">房间标题</h2>
+            </div>
+            <p id="room-mode-desc" class="muted">模式描述</p>
+          </div>
+          <button id="btn-leave-room" class="btn btn-danger-ghost">退出房间</button>
+        </div>
+
+        <!-- Host Controls: Mode & Map Selector -->
+        <div class="room-settings-bar">
+          <div class="setting-field">
+            <label>游戏模式（决定 PvP 或 PvE）</label>
+            <select id="room-mode-select"></select>
+          </div>
+          <div class="setting-field">
+            <label>战场地图</label>
+            <select id="room-map-select"></select>
+          </div>
+          <div class="setting-field bot-add-field" id="host-bot-controls">
+            <label>添加 AI 机器人补位</label>
+            <div class="bot-btn-row">
+              <select id="bot-diff-select">
+                <option value="easy">新手 AI</option>
+                <option value="normal" selected>普通 AI</option>
+                <option value="hard">高手 AI</option>
+              </select>
+              <button id="btn-add-bot" class="btn btn-accent btn-sm">+ 加 AI</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Members List -->
+        <div class="members-panel">
+          <div class="members-header">
+            <h3>参战成员 (<span id="room-member-count">1/8</span>)</h3>
+            <button id="btn-switch-team" class="btn btn-ghost btn-sm">🔄 切换红/蓝队</button>
+          </div>
+          <div id="room-members-grid" class="members-grid"></div>
+        </div>
+
+        <!-- Room Chat -->
+        <div class="card-box room-chat-box">
+          <div id="room-chat-log" class="chat-log compact"></div>
+          <form id="room-chat-form" class="chat-input-row">
+            <input id="room-chat-input" type="text" maxlength="120" placeholder="房间内沟通战术..." />
+            <button type="submit" class="btn btn-primary btn-sm">发送</button>
+          </form>
+        </div>
+      </section>
+
+      <aside class="room-right">
+        <!-- Hero Picker -->
+        <div class="card-box">
+          <div class="sub-header">
+            <h3>选择元素角色</h3>
+            <span id="selected-hero-trait" class="trait-pill">特性</span>
+          </div>
+          <div id="hero-grid" class="hero-grid"></div>
+        </div>
+
+        <!-- Equipped Cards & Live Stats -->
+        <div class="card-box">
+          <div class="sub-header">
+            <h3>四槽卡牌配装（含宠物）</h3>
+            <button id="btn-room-workshop" class="btn btn-ghost btn-xs">更换 / 强化</button>
+          </div>
+          <div id="room-equipped-slots" class="equipped-mini-grid"></div>
+          <div id="room-stats-preview" class="stats-preview-grid"></div>
+        </div>
+
+        <!-- Start / Ready CTA -->
+        <div class="room-action-footer">
+          <button id="btn-start-or-ready" class="btn btn-primary btn-xl full-width">⚔️ 开始战斗！</button>
+        </div>
+      </aside>
+    </main>
+
+    <!-- BATTLE ARENA VIEW -->
+    <main id="view-battle" class="battle-view hidden">
+      <!-- Top Battle HUD -->
+      <div class="battle-top-hud">
+        <div class="hud-mode-box">
+          <span id="hud-mode-name">团队竞技</span>
+          <span id="hud-timer" class="hud-timer">03:00</span>
+        </div>
+        <div id="hud-score-center" class="hud-score-center"></div>
+        <div class="hud-right-controls">
+          <button id="btn-cam-zoom" class="btn btn-ghost btn-xs" title="切换镜头视野大小 (快捷键 V)">🔍 标准</button>
+          <button id="btn-battle-keys" class="btn btn-ghost btn-xs">⌨️ 键位</button>
+          <button id="btn-abort-match" class="btn btn-danger-ghost btn-xs hidden">结束对战</button>
+          <button id="btn-quit-battle" class="btn btn-ghost btn-xs">撤退</button>
+        </div>
+      </div>
+
+      <!-- Wave / Announcement Banner -->
+      <div id="battle-banner" class="battle-banner hidden"></div>
+
+      <!-- Boss HP Bar (PvE) -->
+      <div id="boss-hud" class="boss-hud hidden">
+        <div class="boss-hud-label">
+          <span id="boss-hud-name">BOSS</span>
+          <span id="boss-hud-el" class="el-pill">🔥 火</span>
+        </div>
+        <div class="boss-bar-track"><div id="boss-bar-fill" class="boss-bar-fill"></div></div>
+      </div>
+
+      <!-- Battle Main Area: Unobstructed Canvas + Dedicated Right Tactical Dock -->
+      <div class="battle-main-area">
+        <div class="canvas-stage" id="canvas-stage">
+          <canvas id="game-canvas" width="960" height="680"></canvas>
+        </div>
+
+        <aside class="battle-side-dock">
+          <!-- Live Tactical Minimap (Never blocks any corner of the arena!) -->
+          <div id="minimap-panel" class="minimap-panel">
+            <div class="minimap-header">
+              <span>🗺️ 小地图</span>
+              <span id="minimap-map-name" class="minimap-map-name">战场</span>
+            </div>
+            <canvas id="minimap-canvas" width="210" height="140"></canvas>
+            <div class="minimap-legend">
+              <span><i class="lg-dot self"></i>自己</span>
+              <span><i class="lg-dot ally"></i>友军</span>
+              <span><i class="lg-dot enemy"></i>敌方</span>
+              <span><i class="lg-dot heal"></i>泉水</span>
+            </div>
+          </div>
+
+          <!-- Active Status / Buffs Box -->
+          <div class="dock-section">
+            <div class="dock-title">✨ 当前状态</div>
+            <div id="battle-buffs-box" class="battle-buffs-box">
+              <span class="muted" style="font-size:0.75rem;">无特殊增益</span>
+            </div>
+          </div>
+
+          <!-- Kill Feed inside Dock (Never blocks gameplay!) -->
+          <div class="dock-section dock-feed-section">
+            <div class="dock-title">⚔️ 战况播报</div>
+            <div id="kill-feed" class="kill-feed"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Bottom SP-Style Resource HUD -->
+      <div class="battle-bottom-hud">
+        <div class="self-hero-hud">
+          <div id="hud-hero-badge" class="hud-hero-icon">🔥</div>
+          <div>
+            <div id="hud-hero-name" class="hud-hero-name">阿龙</div>
+            <div id="hud-hero-lives" class="hud-hero-lives">❤️ 5命</div>
+          </div>
+        </div>
+
+        <div class="tri-bars">
+          <div class="res-bar-row">
+            <span class="bar-label hp">HP</span>
+            <div class="bar-track"><div id="bar-hp" class="bar-fill hp"></div><span id="txt-hp" class="bar-val">340/340</span></div>
+          </div>
+          <div class="res-bar-row">
+            <span class="bar-label mp">MP</span>
+            <div class="bar-track"><div id="bar-mp" class="bar-fill mp"></div><span id="txt-mp" class="bar-val">120/120</span></div>
+          </div>
+          <div class="res-bar-row">
+            <span class="bar-label bp">BP</span>
+            <div class="bar-track"><div id="bar-bp" class="bar-fill bp"></div><span id="txt-bp" class="bar-val">110/110</span></div>
+          </div>
+        </div>
+
+        <div class="skill-hud-bar" id="skill-hud-bar"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- CREATE ROOM MODAL -->
+  <div id="modal-create-room" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>创建游戏房间</h3>
+        <button class="modal-close" data-close="modal-create-room">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>房间名称</label>
+          <input id="create-room-title" type="text" maxlength="24" placeholder="例如：来一场爽快的决斗！" />
+        </div>
+        <div class="form-group">
+          <label>选择大类与模式</label>
+          <div id="create-mode-cards" class="mode-picker-grid"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" data-close="modal-create-room">取消</button>
+        <button id="btn-confirm-create-room" class="btn btn-primary">立即创建房间</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD WORKSHOP & SHOP MODAL -->
+  <div id="modal-workshop" class="modal-backdrop hidden">
+    <div class="modal-box modal-xl">
+      <div class="modal-header">
+        <div class="modal-tabs">
+          <button class="modal-tab active" data-tab="workshop">🃏 卡牌工坊 &amp; 强化</button>
+          <button class="modal-tab" data-tab="shop">🎁 元素抽卡商店</button>
+        </div>
+        <button class="modal-close" data-close="modal-workshop">✕</button>
+      </div>
+
+      <!-- Workshop Tab -->
+      <div id="tab-workshop" class="modal-body workshop-layout">
+        <div class="workshop-left">
+          <div class="equipped-banner">
+            <h4>当前已装备（点击下方卡牌切换装备）</h4>
+            <div id="ws-equipped-row" class="ws-equipped-row"></div>
+          </div>
+          <div class="filter-bar compact">
+            <button class="ws-filter active" data-slot="all">全部</button>
+            <button class="ws-filter" data-slot="weapon">⚔️ 武器卡</button>
+            <button class="ws-filter" data-slot="armor">🛡️ 防具卡</button>
+            <button class="ws-filter" data-slot="magic">✨ 魔法卡</button>
+            <button class="ws-filter" data-slot="pet">🐾 宠物卡</button>
+          </div>
+          <div id="ws-card-grid" class="ws-card-grid"></div>
+        </div>
+
+        <div class="workshop-inspector" id="ws-inspector">
+          <div class="inspector-empty">点击任意一张卡牌查看详情、装备、强化或分解</div>
+        </div>
+      </div>
+
+      <!-- Shop Tab -->
+      <div id="tab-shop" class="modal-body shop-layout hidden">
+        <div class="shop-packs">
+          <div class="shop-pack-card">
+            <div class="pack-icon">🎴</div>
+            <h4>标准元素卡包</h4>
+            <p class="muted">随机获得 1 张武器/防具/魔法卡，有概率出银卡与金卡！</p>
+            <button id="btn-draw-standard" class="btn btn-primary">💎 220 Code 抽 1 张</button>
+          </div>
+          <div class="shop-pack-card premium">
+            <div class="pack-badge">超值高金率</div>
+            <div class="pack-icon">🌟</div>
+            <h4>彩虹豪华三连包</h4>
+            <p class="muted">一次获得 3 张元素卡牌，大幅提升银卡 (47%) 与金卡 (25%) 概率！</p>
+            <button id="btn-draw-premium" class="btn btn-gold">💎 450 Code 抽 3 张</button>
+          </div>
+        </div>
+
+        <div class="shop-stones-section">
+          <h4>元素强化石补给（每份 5 颗 · 150 Code）</h4>
+          <div class="stone-buy-grid">
+            <button class="btn stone-buy-btn el-fire" data-stone="fire">🔥 购买火元素石 ×5 (150)</button>
+            <button class="btn stone-buy-btn el-water" data-stone="water">💧 购买水元素石 ×5 (150)</button>
+            <button class="btn stone-buy-btn el-wind" data-stone="wind">🌪️ 购买风元素石 ×5 (150)</button>
+            <button class="btn stone-buy-btn el-earth" data-stone="earth">🪨 购买土元素石 ×5 (150)</button>
+          </div>
+        </div>
+
+        <div id="shop-draw-result" class="draw-result-stage hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KEYBIND MODAL -->
+  <div id="modal-keys" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>⌨️ 操作键位方案切换</h3>
+        <button class="modal-close" data-close="modal-keys">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="key-preset-grid">
+          <div class="key-preset-card" data-preset="modern">
+            <h4>现代动作键位（推荐）</h4>
+            <div class="key-list">
+              <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 八方向移动</div>
+              <div><kbd>Shift</kbd> 加速冲刺（消耗 BP）</div>
+              <div><kbd>J</kbd> 近战连击（消耗 MP）</div>
+              <div><kbd>K</kbd> 远程射击（消耗 MP）</div>
+              <div><kbd>L</kbd> 蓄力魔法必杀技</div>
+              <div><kbd>Space</kbd> 格挡防御 / 完美防反</div>
+            </div>
+          </div>
+          <div class="key-preset-card" data-preset="classic">
+            <h4>SP 经典原版键位</h4>
+            <div class="key-list">
+              <div><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> 八方向移动</div>
+              <div><kbd>A</kbd> 加速跑步（消耗 BP）</div>
+              <div><kbd>S</kbd> 近距离攻击（消耗 MP）</div>
+              <div><kbd>D</kbd> 远距离攻击（消耗 MP）</div>
+              <div><kbd>R</kbd> 魔法咏唱必杀技</div>
+              <div><kbd>Space</kbd> 格挡防御 / 完美防反</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" data-close="modal-keys">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MATCH RESULT MODAL -->
+  <div id="modal-result" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg">
+      <div class="result-hero-header" id="result-header">
+        <h2 id="result-title">VICTORY</h2>
+        <p id="result-reason">战斗胜利！</p>
+      </div>
+      <div class="modal-body">
+        <div id="result-rewards" class="result-rewards-row"></div>
+        <table class="scoreboard-table">
+          <thead>
+            <tr>
+              <th>玩家</th>
+              <th>角色</th>
+              <th>阵营</th>
+              <th>击杀</th>
+              <th>阵亡</th>
+              <th>总伤害</th>
+            </tr>
+          </thead>
+          <tbody id="result-scoreboard"></tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-result-return" class="btn btn-primary btn-lg">返回房间准备下一局</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
